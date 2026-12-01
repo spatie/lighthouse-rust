@@ -69,7 +69,14 @@ result.save_html("report.html")?;
 # }
 ```
 
-All documentation is available [on our documentation site](https://spatie.be/docs/lighthouse-rust/v1/introduction), including [configuration](https://spatie.be/docs/lighthouse-rust/v1/usage/configuring-a-run) and [working with results](https://spatie.be/docs/lighthouse-rust/v1/usage/working-with-results).
+## Documentation
+
+- [Installation and setup](https://spatie.be/docs/lighthouse-rust/v1/installation-setup)
+- [Generating your first report](https://spatie.be/docs/lighthouse-rust/v1/usage/generating-your-first-report)
+- [Configuring a run](https://spatie.be/docs/lighthouse-rust/v1/usage/configuring-a-run)
+- [Working with results](https://spatie.be/docs/lighthouse-rust/v1/usage/working-with-results)
+- [Saving an HTML report](https://spatie.be/docs/lighthouse-rust/v1/usage/saving-an-html-report)
+- [Using performance budgets](https://spatie.be/docs/lighthouse-rust/v1/usage/using-performance-budgets)
 
 Current Lighthouse releases have four categories. Audit and metric availability depends on the installed Lighthouse version. Lighthouse 12 removed performance budgets; generating those audits requires the optional older Lighthouse 11.7.1 runtime. See [using performance budgets](https://spatie.be/docs/lighthouse-rust/v1/usage/using-performance-budgets).
 

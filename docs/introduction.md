@@ -51,4 +51,8 @@ let audit = result.audit("first-contentful-paint")?;
 
 You can also write a full HTML report to disk using `result.save_html("report.html")?`.
 
-This is a wrapper around installed Node.js Lighthouse and Chrome, not a native reimplementation. Continue with [requirements](/docs/lighthouse-rust/v1/requirements) and [installation & setup](/docs/lighthouse-rust/v1/installation-setup).
+This package runs installed Node.js Lighthouse and Chrome.
+
+- [Check runtime requirements](requirements.md).
+- [Install the package and Node dependencies](installation-setup.md).
+- [Browse the usage guides](usage/_index.md).

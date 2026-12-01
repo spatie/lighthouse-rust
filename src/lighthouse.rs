@@ -283,9 +283,7 @@ impl Lighthouse {
         if let Some(directory) = &self.working_directory {
             command.current_dir(directory);
         }
-        let mut child = command.group_spawn().map_err(|error| {
-            Error::CouldNotRunLighthouse(format!("could not start Node: {error}"))
-        })?;
+        let mut child = command.group_spawn().map_err(Error::CouldNotStartNode)?;
         let started = Instant::now();
         let status = loop {
             match child.try_wait() {
@@ -312,12 +310,13 @@ impl Lighthouse {
             stderr.seek(SeekFrom::Start(0))?;
             let mut message = String::new();
             stderr.read_to_string(&mut message)?;
-            return Err(Error::CouldNotRunLighthouse(message));
+            return Err(Error::CouldNotRunLighthouse {
+                status,
+                stderr: message,
+            });
         }
         stdout.rewind()?;
-        let raw = serde_json::from_reader(&mut stdout).map_err(|error| {
-            Error::CouldNotRunLighthouse(format!("invalid runner output: {error}"))
-        })?;
+        let raw = serde_json::from_reader(&mut stdout).map_err(Error::InvalidRunnerOutput)?;
         LighthouseResult::from_raw_results(raw)
     }
 }

@@ -215,9 +215,29 @@ Chrome is killed on normal completion, errors and Node timeouts. Rust also enfor
 
 Fallible methods return `Result<T, Error>`. Use `?` to propagate errors, or match the error when your application needs different recovery behavior:
 
-- `Error::CouldNotRunLighthouse` means Node could not start, a dependency or configuration failed, or the runner returned invalid output.
+- `Error::CouldNotStartNode(source)` preserves the I/O error when Node cannot start. Check `source.kind()` for a missing executable or denied permission.
+- `Error::CouldNotRunLighthouse { status, stderr }` preserves the exit status and diagnostics when a dependency or configuration fails.
+- `Error::InvalidRunnerOutput(source)` preserves the JSON error when the runner's output cannot be decoded.
 - `Error::LighthouseReportedError { code, message }` means Lighthouse ran but could not audit the page. The code identifies failures such as an unreachable page.
 - `Error::Timeout` means the overall deadline was reached.
 - `Error::Io` and `Error::Json` expose filesystem and JSON failures.
+
+```rust
+# use spatie_lighthouse::{Error, Lighthouse};
+# fn main() -> Result<(), Error> {
+let error = Lighthouse::url("https://example.com")?
+    .node_binary("spatie-node-that-does-not-exist")
+    .run()
+    .unwrap_err();
+
+match error {
+    Error::CouldNotStartNode(source) => {
+        assert_eq!(source.kind(), std::io::ErrorKind::NotFound);
+    }
+    other => return Err(other),
+}
+# Ok(())
+# }
+```
 
 The wrapper passes JSON directly to Node without a shell. URLs, headers and custom options are not interpreted as shell commands.

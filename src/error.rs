@@ -1,4 +1,4 @@
-use std::{io, time::Duration};
+use std::{io, process::ExitStatus, time::Duration};
 
 /// Failures while configuring, running or reading Lighthouse.
 #[derive(Debug, thiserror::Error)]
@@ -18,9 +18,20 @@ pub enum Error {
     /// A report or configuration has an incompatible shape.
     #[error("Invalid Lighthouse configuration or report: {0}")]
     InvalidData(String),
-    /// Node could not start, exited unsuccessfully, or produced invalid output.
-    #[error("Could not run Lighthouse: {0}")]
-    CouldNotRunLighthouse(String),
+    /// The configured Node executable could not be started.
+    #[error("Could not start Node: {0}")]
+    CouldNotStartNode(#[source] io::Error),
+    /// Node exited unsuccessfully. Its diagnostics may contain private data.
+    #[error("Could not run Lighthouse ({status}): {stderr}")]
+    CouldNotRunLighthouse {
+        /// The runner's exit status.
+        status: ExitStatus,
+        /// The runner's standard error.
+        stderr: String,
+    },
+    /// The runner completed but its output was not valid JSON.
+    #[error("Invalid Lighthouse runner output: {0}")]
+    InvalidRunnerOutput(#[source] serde_json::Error),
     /// Lighthouse completed but could not audit the requested page.
     #[error("Lighthouse reported {code}: {message}")]
     LighthouseReportedError {

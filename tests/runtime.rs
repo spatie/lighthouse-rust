@@ -183,14 +183,16 @@ fn process_failure_runtime_failure_and_timeout_are_distinct() {
         .node_binary("spatie-node-that-does-not-exist")
         .run()
         .unwrap_err();
-    assert!(matches!(missing, Error::CouldNotRunLighthouse(_)));
+    assert!(
+        matches!(missing, Error::CouldNotStartNode(source) if source.kind() == std::io::ErrorKind::NotFound)
+    );
     let invalid_config = run(&page.url)
         .with_config(json!({"extends": "does-not-exist"}))
         .unwrap()
         .run()
         .unwrap_err();
     assert!(
-        matches!(invalid_config, Error::CouldNotRunLighthouse(_)),
+        matches!(&invalid_config, Error::CouldNotRunLighthouse { status, stderr } if !status.success() && !stderr.is_empty()),
         "{invalid_config}"
     );
     let closed = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -205,4 +207,29 @@ fn process_failure_runtime_failure_and_timeout_are_distinct() {
     let timeout = run(&page.url).timeout_in_seconds(1).run().unwrap_err();
     assert!(matches!(timeout, Error::Timeout(_)), "{timeout}");
     assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+#[test]
+fn invalid_runner_output_preserves_the_json_error() {
+    let directory = tempfile::tempdir().unwrap();
+    let module = directory.path().join("node_modules/lighthouse");
+    std::fs::create_dir_all(&module).unwrap();
+    std::fs::write(
+        module.join("package.json"),
+        r#"{"type":"module","exports":"./index.js"}"#,
+    )
+    .unwrap();
+    // Stop before Chrome starts, simulating a dependency corrupting stdout.
+    std::fs::write(
+        module.join("index.js"),
+        "process.stdout.write('not JSON'); process.exit(0);",
+    )
+    .unwrap();
+
+    let error = Lighthouse::url("https://example.com")
+        .unwrap()
+        .working_directory(directory.path())
+        .run()
+        .unwrap_err();
+    assert!(matches!(error, Error::InvalidRunnerOutput(source) if source.is_syntax()));
 }
